@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI - Workshop Implementasi Deep Learning | GTK Lampung Barat</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Plus Jakarta Sans & Nunito for friendly EdTech feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Load Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f4f7fe;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom Flip Card Styling */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* Smooth Fade Animation */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex bg-[#f4f7fe] text-slate-800">
+
+    <!-- ========================================================= -->
+    <!-- MOBILE HEADER (Visible only on < lg screens)              -->
+    <!-- ========================================================= -->
+    <div class="lg:hidden fixed top-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 h-16 flex items-center justify-between shadow-sm">
+        <button onclick="navigateTo('landing')" class="flex items-center gap-2.5 text-left">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-sm">
+                <i class="fa-solid fa-dove text-base"></i>
+            </div>
+            <div>
+                <span class="font-heading font-extrabold text-slate-900 text-sm block leading-none">GTK Lambar</span>
+                <span class="text-[10px] font-bold text-blue-600 tracking-wide">Deep Learning MPI</span>
+            </div>
+        </button>
+
+        <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-100 text-xs font-extrabold text-amber-600">
+                <i class="fa-solid fa-fire text-orange-500"></i>
+                <span id="mob-streak-count">1</span>
+            </div>
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-100 text-xs font-extrabold text-sky-600">
+                <i class="fa-solid fa-gem text-sky-500"></i>
+                <span id="mob-xp-count">100</span>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs lg:hidden"></div>
+
+    <!-- ========================================================= -->
+    <!-- LEFT SIDEBAR NAVIGATION (Lingora Style)                   -->
+    <!-- ========================================================= -->
+    <aside id="left-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-100 flex flex-col justify-between p-4 transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 shadow-xl lg:shadow-none">
+        <div class="space-y-6 overflow-y-auto pr-1">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between px-2 pt-1">
+                <button onclick="navigateTo('landing')" class="flex items-center gap-3 text-left group">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-heading font-extrabold text-slate-900 text-lg block leading-none tracking-tight">EduLambar</span>
+                        <span class="text-[10px] font-bold text-slate-400 tracking-wide block mt-1">Belajar • Praktik • Karya</span>
+                    </div>
+                </button>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu Items -->
+            <nav class="space-y-1.5">
+                <button onclick="navigateTo('landing')" id="nav-landing" class="side-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold transition-all bg-blue-50 text-blue-600">
+                    <i class="fa-solid fa-house w-5 text-center text-base"></i>
+                    <span>Beranda MPI</span>
+                </button>
+                <button onclick="navigateTo('menu1')" id="nav-menu1" class="side-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all">
+                    <i class="fa-solid fa-compass w-5 text-center text-base"></i>
+                    <span>1. Pemetaan Awal</span>
+                </button>
+                <button onclick="navigateTo('menu2')" id="nav-menu2" class="side-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all">
+                    <i class="fa-solid fa-brain w-5 text-center text-base"></i>
+                    <span>2. Deep Learning</span>
+                </button>
+                <button onclick="navigateTo('menu3')" id="nav-menu3" class="side-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all">
+                    <i class="fa-solid fa-layer-group w-5 text-center text-base"></i>
+                    <span>3. Bedah Platform</span>
+                </button>
+                <button onclick="navigateTo('menu4')" id="nav-menu4" class="side-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all">
+                    <i class="fa-solid fa-laptop-code w-5 text-center text-base"></i>
+                    <span>4. Lab Praktik</span>
+                </button>
+                <button onclick="navigateTo('menu5')" id="nav-menu5" class="side-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all">
+                    <i class="fa-solid fa-trophy w-5 text-center text-base"></i>
+                    <span>5. Showcase & RTL</span>
+                </button>
+                <button onclick="toggleRundownModal()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all">
+                    <i class="fa-regular fa-calendar-check w-5 text-center text-base"></i>
+                    <span>Jadwal Acara</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Bottom Promo Card & User Profile Card (Matching Lingora Left Bottom) -->
+        <div class="space-y-3 pt-4">
+            <!-- Promo / Info Card -->
+            <div class="rounded-2xl bg-gradient-to-b from-sky-50 to-blue-50/70 border border-sky-100 p-4 text-center">
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto mb-2 shadow-xs">
+                    <i class="fa-solid fa-crown text-lg"></i>
+                </div>
+                <h4 class="font-heading font-extrabold text-slate-800 text-xs">Workshop GTK Lambar</h4>
+                <p class="text-[11px] text-slate-500 mt-1 leading-snug">SDN 1 Sekincau • Minggu, 29 Nov 2026</p>
+                <button onclick="toggleRundownModal()" class="mt-3 w-full py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-500/20 transition-all">
+                    Lihat Rundown
+                </button>
+            </div>
+
+            <!-- User Profile Mini Card -->
+            <div class="flex items-center justify-between p-2.5 rounded-2xl border border-slate-100 bg-slate-50/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-400 text-white font-heading font-extrabold text-xs flex items-center justify-center shadow-xs">
+                        GTK
+                    </div>
+                    <div>
+                        <div class="font-heading font-bold text-slate-800 text-xs leading-tight">Peserta Guru</div>
+                        <div id="user-level-label" class="text-[11px] font-semibold text-slate-400">Level 1 • Pemula</div>
+                    </div>
+                </div>
+                <button onclick="navigateTo('menu1')" class="text-slate-400 hover:text-blue-600 p-1.5 transition-colors" title="Atur Level Kesiapan">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- CENTER + RIGHT WORKSPACE WRAPPER                          -->
+    <!-- ========================================================= -->
+    <div class="flex-grow flex flex-col min-w-0 pt-16 lg:pt-0">
+
+        <!-- Top Utility Header Bar (Search + Streak & XP Badges) -->
+        <header class="hidden lg:flex items-center justify-between px-8 py-4 bg-transparent">
+            <!-- Search / Quick Jump Input -->
+            <div class="relative w-96">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="quick-search-input" onkeyup="handleQuickSearch(event)" placeholder="Cari topik: Deep Learning, Google Sites, LKPD..." class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-slate-200/80 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-400 shadow-2xs transition-all">
+            </div>
+
+            <!-- Right Gamification Counters (Fire Streak & Gem XP) -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-100 shadow-2xs" title="Sesi Aktif Hari Ini">
+                    <i class="fa-solid fa-fire text-orange-500 text-base"></i>
+                    <span id="desk-streak-count" class="font-heading font-extrabold text-slate-800 text-sm">5 Jam</span>
+                </div>
+                <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-100 shadow-2xs" title="Poin Keaktifan Workshop">
+                    <i class="fa-solid fa-gem text-sky-500 text-base"></i>
+                    <span id="desk-xp-count" class="font-heading font-extrabold text-slate-800 text-sm">100 XP</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Two-Column Body (Center Content + Right Gamified Panel) -->
+        <div class="flex-grow px-4 sm:px-6 lg:px-8 pb-10 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- ===================================================== -->
+            <!-- CENTER DYNAMIC CONTENT COLUMN (8 cols on XL)          -->
+            <!-- ===================================================== -->
+            <main class="xl:col-span-8 space-y-6 min-w-0">
+
+                <!-- ------------------------------------------------- -->
+                <!-- SCREEN 0: LANDING DASHBOARD (LINGORA HERO STYLE)  -->
+                <!-- ------------------------------------------------- -->
+                <section id="screen-landing" class="screen-section space-y-6 fade-in">
+                    <!-- Sky-Blue Illustrated Hero Banner -->
+                    <div class="relative rounded-3xl bg-gradient-to-r from-[#bfe3ff] via-[#d8efff] to-[#e8f6ff] p-6 sm:p-8 overflow-hidden border border-sky-200/60 shadow-xs">
+                        <!-- Top Right Pill Selector -->
+                        <div class="flex justify-between items-start gap-4 relative z-10">
+                            <div class="max-w-md space-y-3">
+                                <h1 class="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
+                                    Selamat Pagi, <span class="text-blue-600">Guru Hebat!</span> 👋
+                                </h1>
+                                <p class="text-slate-700 text-sm sm:text-base font-medium leading-relaxed">
+                                    Satu langkah lebih dekat mewujudkan pembelajaran <strong>Kreatif, Inovatif & Adaptif</strong> berbasis Deep Learning!
+                                </p>
+                                <div class="pt-2">
+                                    <button onclick="navigateTo('menu1')" class="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-heading font-bold text-sm shadow-md shadow-blue-600/25 inline-flex items-center gap-2.5 transform hover:-translate-y-0.5 transition-all">
+                                        <span>Mulai Workshop</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Right Badge & Cute Mascot SVG Illustration -->
+                            <div class="hidden sm:flex flex-col items-end justify-between shrink-0">
+                                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-xs text-slate-700 text-xs font-extrabold shadow-2xs">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span>SDN 1 Sekincau</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                                </span>
+
+                                <!-- Custom Cute Blue Owl/Bird Mascot SVG (Inspired by Lingora Mascot) -->
+                                <div class="mt-2 w-36 h-36 relative flex items-center justify-center">
+                                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                                        <!-- Soft Cloud / Hill Base -->
+                                        <ellipse cx="100" cy="175" rx="65" ry="14" fill="#93c5fd" opacity="0.5"/>
+                                        <!-- Body -->
+                                        <path d="M55 115 C55 70, 145 70, 145 115 C145 155, 130 170, 100 170 C70 170, 55 155, 55 115 Z" fill="#2563eb"/>
+                                        <!-- Belly -->
+                                        <path d="M72 120 C72 95, 128 95, 128 120 C128 150, 118 164, 100 164 C82 164, 72 150, 72 120 Z" fill="#ffffff"/>
+                                        <!-- Left Wing Waving -->
+                                        <path d="M58 105 C32 85, 25 65, 42 58 C55 54, 65 80, 68 98 Z" fill="#1d4ed8"/>
+                                        <!-- Right Wing -->
+                                        <path d="M142 108 C162 115, 165 138, 148 142 C138 144, 136 125, 138 112 Z" fill="#1d4ed8"/>
+                                        <!-- Eyes -->
+                                        <circle cx="84" cy="86" r="13" fill="#ffffff"/>
+                                        <circle cx="116" cy="86" r="13" fill="#ffffff"/>
+                                        <circle cx="86" cy="86" r="6.5" fill="#0f172a"/>
+                                        <circle cx="114" cy="86" r="6.5" fill="#0f172a"/>
+                                        <circle cx="88" cy="83" r="2.2" fill="#ffffff"/>
+                                        <circle cx="116" cy="83" r="2.2" fill="#ffffff"/>
+                                        <!-- Aviator Goggles on Forehead -->
+                                        <rect x="68" y="54" width="64" height="16" rx="8" fill="#78350f"/>
+                                        <circle cx="84" cy="62" r="10" fill="#bae6fd" stroke="#d97706" stroke-width="3"/>
+                                        <circle cx="116" cy="62" r="10" fill="#bae6fd" stroke="#d97706" stroke-width="3"/>
+                                        <!-- Beak -->
+                                        <path d="M93 96 L107 96 L100 107 Z" fill="#f59e0b"/>
+                                        <!-- Yellow Scarf -->
+                                        <path d="M66 106 Q100 118 134 106 L130 116 Q100 128 70 116 Z" fill="#facc15"/>
+                                        <path d="M118 112 L138 132 L126 138 L112 116 Z" fill="#eab308"/>
+                                        <!-- Feet -->
+                                        <ellipse cx="84" cy="170" rx="10" ry="5" fill="#f59e0b"/>
+                                        <ellipse cx="116" cy="170" rx="10" ry="5" fill="#f59e0b"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Continue Learning Section (Matching Lingora "Continue Learning") -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-heading font-extrabold text-slate-900 text-lg">Lanjutkan Sesi Workshop</h2>
+                            <button onclick="toggleRundownModal()" class="text-xs font-bold text-blue-600 hover:underline">Lihat Semua Jadwal</button>
+                        </div>
+
+                        <div class="rounded-3xl bg-[#eaf3ff] border border-blue-100 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-4 w-full sm:w-auto flex-grow">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex flex-col items-center justify-center shrink-0 shadow-sm">
+                                    <i class="fa-solid fa-laptop-file text-2xl"></i>
+                                    <span class="text-[10px] font-bold mt-1 uppercase">Output</span>
+                                </div>
+                                <div class="flex-grow min-w-0 space-y-1.5">
+                                    <h3 id="continue-card-title" class="font-heading font-extrabold text-slate-900 text-base truncate">Purwarupa Sumber Belajar Web</h3>
+                                    <p id="continue-card-sub" class="text-xs font-semibold text-slate-500">Target Luaran • 5 Tahap Workshop</p>
+                                    <div class="flex items-center gap-3 pt-1">
+                                        <div class="flex-grow h-2.5 bg-white rounded-full overflow-hidden max-w-xs">
+                                            <div id="landing-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 20%"></div>
+                                        </div>
+                                        <span id="landing-progress-pct" class="text-xs font-extrabold text-slate-700">20%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="navigateTo('menu4')" class="w-full sm:w-auto px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-heading font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 shrink-0 transition-all">
+                                <i class="fa-solid fa-play text-xs"></i>
+                                <span>Mulai Praktik</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Build Your Skills 4 Pastel Cards (Matching Lingora "Build Your Skills") -->
+                    <div class="space-y-3">
+                        <h2 class="font-heading font-extrabold text-slate-900 text-lg">Bangun Kompetensi Digital Anda</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            <!-- Card 1: Purple Pastel -->
+                            <button onclick="navigateTo('menu1')" class="p-4 rounded-2xl bg-[#f3efff] hover:bg-[#ebe4ff] border border-purple-100 flex items-center justify-between text-left transition-all group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-purple-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs">
+                                        <i class="fa-solid fa-compass"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-heading font-extrabold text-slate-900 text-sm">Pemetaan</div>
+                                        <div class="text-[11px] font-semibold text-slate-500">Asesmen Awal</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+
+                            <!-- Card 2: Coral/Pink Pastel -->
+                            <button onclick="navigateTo('menu2')" class="p-4 rounded-2xl bg-[#fff0f0] hover:bg-[#ffe4e4] border border-rose-100 flex items-center justify-between text-left transition-all group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-rose-500 text-white flex items-center justify-center text-base shrink-0 shadow-xs">
+                                        <i class="fa-solid fa-brain"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-heading font-extrabold text-slate-900 text-sm">Konsep</div>
+                                        <div class="text-[11px] font-semibold text-slate-500">Deep Learning</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+
+                            <!-- Card 3: Mint Green Pastel -->
+                            <button onclick="navigateTo('menu3')" class="p-4 rounded-2xl bg-[#ebfbf0] hover:bg-[#dcf7e4] border border-emerald-100 flex items-center justify-between text-left transition-all group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-base shrink-0 shadow-xs">
+                                        <i class="fa-solid fa-layer-group"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-heading font-extrabold text-slate-900 text-sm">Platform</div>
+                                        <div class="text-[11px] font-semibold text-slate-500">3 Alat Web</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+
+                            <!-- Card 4: Warm Amber Pastel -->
+                            <button onclick="navigateTo('menu5')" class="p-4 rounded-2xl bg-[#fff5eb] hover:bg-[#ffebd6] border border-amber-100 flex items-center justify-between text-left transition-all group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base shrink-0 shadow-xs">
+                                        <i class="fa-solid fa-award"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-heading font-extrabold text-slate-900 text-sm">Evaluasi</div>
+                                        <div class="text-[11px] font-semibold text-slate-500">Kuis & RTL</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Platform Pilihan Populer (Matching Lingora Bottom Row) -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-heading font-extrabold text-slate-900 text-lg">Platform Ajar Rekomendasi</h2>
+                            <button onclick="navigateTo('menu3')" class="text-xs font-bold text-blue-600 hover:underline">Bandingkan Fitur</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <button onclick="navigateTo('menu3'); switchPlatformTab('gsites')" class="p-3.5 rounded-2xl bg-white border border-slate-100 hover:border-blue-200 shadow-2xs flex items-center gap-3 text-left transition-all">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-lg shrink-0">
+                                    <i class="fa-brands fa-google"></i>
+                                </div>
+                                <div>
+                                    <div class="font-heading font-bold text-slate-900 text-sm">Google Sites</div>
+                                    <div class="text-xs font-semibold text-amber-500">4.9 ★ <span class="text-slate-400 font-normal">Gratis & Rapi</span></div>
+                                </div>
+                            </button>
+
+                            <button onclick="navigateTo('menu3'); switchPlatformTab('canva')" class="p-3.5 rounded-2xl bg-white border border-slate-100 hover:border-purple-200 shadow-2xs flex items-center gap-3 text-left transition-all">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-lg shrink-0">
+                                    <i class="fa-solid fa-palette"></i>
+                                </div>
+                                <div>
+                                    <div class="font-heading font-bold text-slate-900 text-sm">Canva Website</div>
+                                    <div class="text-xs font-semibold text-amber-500">4.9 ★ <span class="text-slate-400 font-normal">Kaya Visual</span></div>
+                                </div>
+                            </button>
+
+                            <button onclick="navigateTo('menu3'); switchPlatformTab('wizer')" class="p-3.5 rounded-2xl bg-white border border-slate-100 hover:border-teal-200 shadow-2xs flex items-center gap-3 text-left transition-all">
+                                <div class="w-10 h-10 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center text-lg shrink-0">
+                                    <i class="fa-solid fa-file-pen"></i>
+                                </div>
+                                <div>
+                                    <div class="font-heading font-bold text-slate-900 text-sm">Wizer.me</div>
+                                    <div class="text-xs font-semibold text-amber-500">4.8 ★ <span class="text-slate-400 font-normal">LKPD Digital</span></div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ------------------------------------------------- -->
+                <!-- MENU 1: PENDAHULUAN & PEMETAAN AWAL              -->
+                <!-- ------------------------------------------------- -->
+                <section id="screen-menu1" class="screen-section hidden space-y-6 fade-in">
+                    <div class="rounded-3xl bg-gradient-to-r from-[#d8f3e5] to-[#e9fbf2] border border-emerald-200/60 p-6 sm:p-7">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full bg-white text-emerald-700 text-xs font-extrabold shadow-2xs">Sesi 1 • 10 Menit</span>
+                            <span class="text-xs font-bold text-emerald-800"><i class="fa-regular fa-clock mr-1"></i>08.50 – 09.00 WIB</span>
+                        </div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">Pendahuluan & Pemetaan Kesiapan</h2>
+                        <p class="text-slate-700 mt-1.5 text-sm sm:text-base">
+                            Kenali target luaran workshop hari ini dan tentukan level kesiapan digital Anda.
+                        </p>
+                    </div>
+
+                    <!-- Tujuan & Luaran Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs space-y-3">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <h3 class="font-heading text-lg font-extrabold text-slate-900">Tujuan Pembelajaran</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-600">
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
+                                    <span>Memahami paradigma <strong>Deep Learning</strong> (Berkesadaran, Bermakna, Menggembirakan).</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
+                                    <span>Merancang kerangka alur sumber belajar digital berbasis web.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
+                                    <span>Mempraktikkan pembuatan & publikasi halaman web interaktif.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-trophy"></i>
+                                </div>
+                                <h3 class="font-heading text-lg font-extrabold text-slate-900">Target Luaran (Output)</h3>
+                                <div class="p-4 rounded-2xl bg-[#fff8eb] border border-amber-200/70 text-amber-950 font-semibold text-sm leading-relaxed">
+                                    "1 (satu) purwarupa halaman sumber belajar digital berbasis web yang memuat materi, media visual/video, LKPD, dan kuis evaluasi."
+                                </div>
+                            </div>
+                            <div class="text-xs font-bold text-slate-400">
+                                <i class="fa-solid fa-laptop text-blue-500 mr-1.5"></i>Pastikan baterai laptop penuh & akun Google aktif
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Diagnostic Self-Assessment -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-2xs space-y-5">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Asesmen Awal Interaktif</span>
+                            <h3 class="font-heading text-xl font-extrabold text-slate-900 mt-0.5">Pilih Level Pengalaman Digital Anda (+25 XP)</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5" id="diagnostic-cards">
+                            <button onclick="selectDiagnostic('pemula')" id="diag-pemula" class="diag-btn p-5 rounded-2xl bg-[#ebfbf0] border-2 border-transparent hover:border-emerald-400 text-left transition-all">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-2xl">🌱</span>
+                                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-emerald-700">Level 1</span>
+                                </div>
+                                <h4 class="font-heading font-extrabold text-slate-900 text-base mb-1">Penjelajah Pemula</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Baru mengenal Google Sites / Canva Web dan belum pernah membuatnya.</p>
+                            </button>
+
+                            <button onclick="selectDiagnostic('menengah')" id="diag-menengah" class="diag-btn p-5 rounded-2xl bg-[#fff5eb] border-2 border-transparent hover:border-amber-400 text-left transition-all">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-2xl">🚀</span>
+                                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-amber-700">Level 2</span>
+                                </div>
+                                <h4 class="font-heading font-extrabold text-slate-900 text-base mb-1">Perancang Berkembang</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Pernah mencoba membuat halaman web, namun belum rutin dipakai mengajar.</p>
+                            </button>
+
+                            <button onclick="selectDiagnostic('mahir')" id="diag-mahir" class="diag-btn p-5 rounded-2xl bg-[#f3efff] border-2 border-transparent hover:border-purple-400 text-left transition-all">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-2xl">👑</span>
+                                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-purple-700">Level 3</span>
+                                </div>
+                                <h4 class="font-heading font-extrabold text-slate-900 text-base mb-1">Inovator Digital</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">Sudah terbiasa membuat web pembelajaran dan siap berbagi praktik baik.</p>
+                            </button>
+                        </div>
+
+                        <div id="diagnostic-feedback" class="hidden p-4 rounded-2xl bg-blue-50 border border-blue-100 text-blue-950 fade-in">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-lightbulb text-amber-500 text-lg mt-0.5"></i>
+                                <div>
+                                    <h5 id="diag-fb-title" class="font-heading font-extrabold text-sm"></h5>
+                                    <p id="diag-fb-text" class="text-xs sm:text-sm mt-1 leading-relaxed text-slate-700"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="navigateTo('landing')" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Beranda
+                        </button>
+                        <button onclick="navigateTo('menu2')" class="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+                            Lanjut: Deep Learning <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ------------------------------------------------- -->
+                <!-- MENU 2: EKSPLORASI KONSEP (MATERI 1)              -->
+                <!-- ------------------------------------------------- -->
+                <section id="screen-menu2" class="screen-section hidden space-y-6 fade-in">
+                    <div class="rounded-3xl bg-gradient-to-r from-[#cbe5ff] to-[#e3f2ff] border border-blue-200/60 p-6 sm:p-7">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full bg-white text-blue-700 text-xs font-extrabold shadow-2xs">Materi 1 • 35 Menit</span>
+                            <span class="text-xs font-bold text-blue-900"><i class="fa-regular fa-clock mr-1"></i>09.00 – 09.35 WIB</span>
+                        </div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">Mindset Guru Adaptif & Deep Learning</h2>
+                        <p class="text-slate-700 mt-1.5 text-sm sm:text-base">
+                            Pahami pergeseran dari hafalan permukaan menuju pembelajaran mendalam yang bermakna.
+                        </p>
+                    </div>
+
+                    <!-- Flip Cards -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-heading text-lg font-extrabold text-slate-900">1. Klik Kartu untuk Membandingkan Paradigma</h3>
+                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Kartu Balik</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Surface Learning -->
+                            <div class="flip-card h-60" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner shadow-2xs rounded-3xl">
+                                    <div class="flip-card-front bg-white border border-slate-200/80 p-6 flex flex-col items-center justify-center text-center">
+                                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center text-xl mb-3">
+                                            <i class="fa-solid fa-layer-group"></i>
+                                        </div>
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Paradigma Lama</span>
+                                        <h4 class="font-heading text-xl font-extrabold text-slate-800 mt-0.5">Surface Learning</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Pembelajaran Permukaan</p>
+                                        <span class="mt-4 text-xs font-bold text-blue-600"><i class="fa-solid fa-rotate mr-1"></i>Ketuk untuk membalik</span>
+                                    </div>
+                                    <div class="flip-card-back bg-slate-800 text-white p-6 flex flex-col justify-center">
+                                        <h4 class="font-heading text-base font-extrabold text-rose-300 mb-2.5">Ciri Surface Learning:</h4>
+                                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
+                                            <li>• Fokus hafalan jangka pendek demi ujian.</li>
+                                            <li>• Ceramah satu arah; murid pasif mendengar.</li>
+                                            <li>• Terpisah dari konteks dunia nyata murid.</li>
+                                            <li>• Cepat dilupakan setelah penilaian selesai.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Deep Learning -->
+                            <div class="flip-card h-60" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner shadow-2xs rounded-3xl">
+                                    <div class="flip-card-front bg-[#eaf3ff] border border-blue-200 p-6 flex flex-col items-center justify-center text-center">
+                                        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl mb-3 shadow-sm">
+                                            <i class="fa-solid fa-brain"></i>
+                                        </div>
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Transformasi Baru</span>
+                                        <h4 class="font-heading text-xl font-extrabold text-slate-900 mt-0.5">Deep Learning</h4>
+                                        <p class="text-xs text-blue-800 mt-1">Pembelajaran Mendalam</p>
+                                        <span class="mt-4 text-xs font-bold text-blue-600"><i class="fa-solid fa-rotate mr-1"></i>Ketuk untuk membalik</span>
+                                    </div>
+                                    <div class="flip-card-back bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-6 flex flex-col justify-center">
+                                        <h4 class="font-heading text-base font-extrabold text-amber-300 mb-2.5">Ciri Deep Learning:</h4>
+                                        <ul class="space-y-1.5 text-xs sm:text-sm text-blue-50">
+                                            <li>• Memahami konsep secara utuh & reflektif.</li>
+                                            <li>• Menghubungkan materi dengan dunia nyata.</li>
+                                            <li>• Berpusat pada murid melalui eksplorasi aktif.</li>
+                                            <li>• Mendorong kemampuan mencipta solusi.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Pillars -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs space-y-4">
+                        <h3 class="font-heading text-lg font-extrabold text-slate-900">2. Tiga Pilar Pembelajaran Mendalam</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button onclick="showPillarDetail('mindful')" id="pillar-btn-mindful" class="pillar-btn p-4 rounded-2xl bg-blue-600 text-white text-left transition-all shadow-xs">
+                                <div class="text-xl mb-1">🧘‍♂️</div>
+                                <h4 class="font-heading font-extrabold text-base">Berkesadaran</h4>
+                                <p class="text-xs opacity-80">Mindful Learning</p>
+                            </button>
+                            <button onclick="showPillarDetail('meaningful')" id="pillar-btn-meaningful" class="pillar-btn p-4 rounded-2xl bg-[#f4f7fe] hover:bg-blue-50 text-slate-800 text-left transition-all">
+                                <div class="text-xl mb-1">🌍</div>
+                                <h4 class="font-heading font-extrabold text-base">Bermakna</h4>
+                                <p class="text-xs text-slate-500">Meaningful Learning</p>
+                            </button>
+                            <button onclick="showPillarDetail('joyful')" id="pillar-btn-joyful" class="pillar-btn p-4 rounded-2xl bg-[#f4f7fe] hover:bg-blue-50 text-slate-800 text-left transition-all">
+                                <div class="text-xl mb-1">🎉</div>
+                                <h4 class="font-heading font-extrabold text-base">Menggembirakan</h4>
+                                <p class="text-xs text-slate-500">Joyful Learning</p>
+                            </button>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[#f4f7fe] text-slate-700">
+                            <h5 id="pillar-title" class="font-heading font-extrabold text-blue-700 text-sm mb-1">Berkesadaran (Mindful Learning)</h5>
+                            <p id="pillar-desc" class="text-xs sm:text-sm leading-relaxed">
+                                Siswa sadar penuh akan tujuan belajarnya dan terlibat aktif secara mental. Melalui halaman web terstruktur, siswa dapat melihat peta belajar, mengatur kecepatan belajarnya sendiri, dan melakukan refleksi mandiri.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Mini Quiz -->
+                    <div class="bg-[#fff8eb] rounded-3xl p-6 border border-amber-200/70 space-y-4">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Cek Pemahaman Cepat (+25 XP)</span>
+                        <h3 class="font-heading text-base sm:text-lg font-extrabold text-slate-900">
+                            Manakah penerapan sumber belajar web yang paling mendukung prinsip Deep Learning?
+                        </h3>
+                        <div class="space-y-2.5">
+                            <button onclick="checkMiniQuiz(false, this)" class="mini-quiz-opt w-full p-3.5 rounded-2xl bg-white border border-amber-200/60 hover:border-amber-400 text-left text-xs sm:text-sm font-semibold text-slate-700 transition-all">
+                                A. Memindahkan seluruh teks buku paket ke dalam satu halaman web.
+                            </button>
+                            <button onclick="checkMiniQuiz(true, this)" class="mini-quiz-opt w-full p-3.5 rounded-2xl bg-white border border-amber-200/60 hover:border-amber-400 text-left text-xs sm:text-sm font-semibold text-slate-700 transition-all">
+                                B. Menyajikan video pemantik kontekstual, ringkasan visual, LKPD kritis, dan refleksi.
+                            </button>
+                            <button onclick="checkMiniQuiz(false, this)" class="mini-quiz-opt w-full p-3.5 rounded-2xl bg-white border border-amber-200/60 hover:border-amber-400 text-left text-xs sm:text-sm font-semibold text-slate-700 transition-all">
+                                C. Menggunakan animasi berlebihan tanpa menyertakan tujuan pembelajaran.
+                            </button>
+                        </div>
+                        <div id="mini-quiz-feedback" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-semibold"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="navigateTo('menu1')" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Pemetaan
+                        </button>
+                        <button onclick="navigateTo('menu3')" class="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+                            Lanjut: Bedah Platform <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ------------------------------------------------- -->
+                <!-- MENU 3: BEDAH PLATFORM & PERANCANGAN (MATERI 2)   -->
+                <!-- ------------------------------------------------- -->
+                <section id="screen-menu3" class="screen-section hidden space-y-6 fade-in">
+                    <div class="rounded-3xl bg-gradient-to-r from-[#e9e0ff] to-[#f3edff] border border-purple-200/60 p-6 sm:p-7">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full bg-white text-purple-700 text-xs font-extrabold shadow-2xs">Materi 2 • 55 Menit</span>
+                            <span class="text-xs font-bold text-purple-900"><i class="fa-regular fa-clock mr-1"></i>09.35 – 10.30 WIB</span>
+                        </div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">Bedah Platform & Perancangan Web</h2>
+                        <p class="text-slate-700 mt-1.5 text-sm sm:text-base">
+                            Bandingkan tiga platform tanpa coding dan susun kerangka alur materi ajar Anda.
+                        </p>
+                    </div>
+
+                    <!-- Platform Tabs -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs space-y-5">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="switchPlatformTab('gsites')" id="tab-gsites" class="plat-tab px-5 py-2.5 rounded-full bg-blue-600 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
+                                <i class="fa-brands fa-google"></i> Google Sites
+                            </button>
+                            <button onclick="switchPlatformTab('canva')" id="tab-canva" class="plat-tab px-5 py-2.5 rounded-full bg-[#f4f7fe] text-slate-600 hover:bg-slate-200/70 font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-palette"></i> Canva Website
+                            </button>
+                            <button onclick="switchPlatformTab('wizer')" id="tab-wizer" class="plat-tab px-5 py-2.5 rounded-full bg-[#f4f7fe] text-slate-600 hover:bg-slate-200/70 font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-file-pen"></i> Wizer.me
+                            </button>
+                        </div>
+
+                        <!-- Google Sites -->
+                        <div id="content-gsites" class="plat-content grid grid-cols-1 lg:grid-cols-12 gap-5 items-center fade-in">
+                            <div class="lg:col-span-7 space-y-3">
+                                <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-extrabold">UTAMA: PORTAL MATERI TERSTRUKTUR</span>
+                                <h4 class="font-heading text-xl font-extrabold text-slate-900">Google Sites</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Gratis selamanya, bebas iklan, sangat ringan di gawai siswa, dan terintegrasi langsung dengan Google Drive, YouTube, serta Google Forms.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                    <div class="p-3 rounded-2xl bg-[#f4f7fe] text-xs text-slate-700 space-y-1">
+                                        <div class="font-extrabold text-emerald-600">Kelebihan:</div>
+                                        <div>✓ Multi-halaman rapi</div>
+                                        <div>✓ Embed Drive 1 klik</div>
+                                    </div>
+                                    <div class="p-3 rounded-2xl bg-[#f4f7fe] text-xs text-slate-700 space-y-1">
+                                        <div class="font-extrabold text-blue-600">Cocok Untuk:</div>
+                                        <div>• Modul ajar 1 bab</div>
+                                        <div>• Portal proyek P5</div>
+                                    </div>
+                                </div>
+                                <a href="https://sites.google.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                                    <span>Buka sites.google.com</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                            <div class="lg:col-span-5 bg-[#eaf3ff] rounded-2xl p-4 border border-blue-100 space-y-2.5">
+                                <div class="h-14 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white flex items-center justify-center font-heading font-bold text-xs">
+                                    Header Banner Mata Pelajaran
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div class="h-14 rounded-xl bg-white p-2 text-[11px] font-bold text-slate-600 flex items-center justify-center text-center shadow-2xs">Video YouTube</div>
+                                    <div class="h-14 rounded-xl bg-white p-2 text-[11px] font-bold text-slate-600 flex items-center justify-center text-center shadow-2xs">Ringkasan Materi</div>
+                                </div>
+                                <div class="h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold">
+                                    Tombol Kuis Google Forms
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Canva -->
+                        <div id="content-canva" class="plat-content hidden grid-cols-1 lg:grid-cols-12 gap-5 items-center fade-in">
+                            <div class="lg:col-span-7 space-y-3">
+                                <span class="inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-extrabold">UTAMA: VISUAL & ESTETIKA MODERN</span>
+                                <h4 class="font-heading text-xl font-extrabold text-slate-900">Canva Website</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Mengubah presentasi atau infografis Canva menjadi situs web responsif dalam satu klik. Mendukung fitur penuh akun Belajar.id.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                    <div class="p-3 rounded-2xl bg-[#f4f7fe] text-xs text-slate-700 space-y-1">
+                                        <div class="font-extrabold text-emerald-600">Kelebihan:</div>
+                                        <div>✓ Ribuan templat edukasi</div>
+                                        <div>✓ Otomatis rapi di HP</div>
+                                    </div>
+                                    <div class="p-3 rounded-2xl bg-[#f4f7fe] text-xs text-slate-700 space-y-1">
+                                        <div class="font-extrabold text-purple-600">Cocok Untuk:</div>
+                                        <div>• Materi 1 pertemuan</div>
+                                        <div>• Infografis interaktif</div>
+                                    </div>
+                                </div>
+                                <a href="https://www.canva.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold">
+                                    <span>Buka canva.com</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                            <div class="lg:col-span-5 bg-[#f3efff] rounded-2xl p-4 border border-purple-100 space-y-2.5 text-center">
+                                <span class="text-[10px] bg-amber-400 text-slate-900 font-extrabold px-2.5 py-0.5 rounded-full">TOPIK HARI INI</span>
+                                <div class="font-heading font-extrabold text-slate-900 text-sm">Ekosistem & Rantai Makanan</div>
+                                <div class="h-14 rounded-xl bg-white flex items-center justify-center text-xs font-bold text-purple-700 shadow-2xs">
+                                    Ilustrasi Interaktif Canva Elements
+                                </div>
+                                <div class="h-9 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">
+                                    Mulai Eksplorasi ▶
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wizer.me -->
+                        <div id="content-wizer" class="plat-content hidden grid-cols-1 lg:grid-cols-12 gap-5 items-center fade-in">
+                            <div class="lg:col-span-7 space-y-3">
+                                <span class="inline-block px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-extrabold">SPESIALIS LKPD DIGITAL INTERAKTIF</span>
+                                <h4 class="font-heading text-xl font-extrabold text-slate-900">Wizer.me</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Platform Lembar Kerja Peserta Didik (LKPD) digital interaktif yang dapat disematkan (*embed*) langsung ke dalam Google Sites.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                    <div class="p-3 rounded-2xl bg-[#f4f7fe] text-xs text-slate-700 space-y-1">
+                                        <div class="font-extrabold text-emerald-600">Kelebihan:</div>
+                                        <div>✓ Soal menjodohkan & suara</div>
+                                        <div>✓ Koreksi otomatis</div>
+                                    </div>
+                                    <div class="p-3 rounded-2xl bg-[#f4f7fe] text-xs text-slate-700 space-y-1">
+                                        <div class="font-extrabold text-teal-600">Cocok Untuk:</div>
+                                        <div>• LKPD eksplorasi kritis</div>
+                                        <div>• Asesmen formatif</div>
+                                    </div>
+                                </div>
+                                <a href="https://app.wizer.me" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">
+                                    <span>Buka app.wizer.me</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                            <div class="lg:col-span-5 bg-[#ebfbf0] rounded-2xl p-4 border border-emerald-100 space-y-2">
+                                <div class="text-xs font-extrabold text-teal-800">LKPD INTERAKTIF:</div>
+                                <div class="p-2.5 rounded-xl bg-white text-xs font-semibold text-slate-700 flex justify-between items-center shadow-2xs">
+                                    <span>1. Menjodohkan gambar</span>
+                                    <i class="fa-solid fa-diagram-project text-teal-500"></i>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white text-xs font-semibold text-slate-700 flex justify-between items-center shadow-2xs">
+                                    <span>2. Analisis video pemantik</span>
+                                    <i class="fa-solid fa-pen-to-square text-teal-500"></i>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white text-xs font-semibold text-slate-700 flex justify-between items-center shadow-2xs">
+                                    <span>3. Jawaban rekaman suara</span>
+                                    <i class="fa-solid fa-microphone text-teal-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anatomy Builder -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-heading text-lg font-extrabold text-slate-900">Susun Urutan Anatomi Web Ideal (+50 XP)</h3>
+                                <p class="text-xs sm:text-sm text-slate-500">Gunakan tombol panah untuk mengurutkan komponen web dari atas ke bawah:</p>
+                            </div>
+                            <button onclick="verifyAnatomyOrder()" class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs">
+                                <i class="fa-solid fa-check-double mr-1.5"></i>Cek Susunan
+                            </button>
+                        </div>
+
+                        <div id="anatomy-list" class="space-y-2"></div>
+                        <div id="anatomy-feedback" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-semibold"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="navigateTo('menu2')" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Deep Learning
+                        </button>
+                        <button onclick="navigateTo('menu4')" class="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+                            Masuk Lab Praktik <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ------------------------------------------------- -->
+                <!-- MENU 4: LAB PRAKTIK TERBIMBING (75 MENIT)         -->
+                <!-- ------------------------------------------------- -->
+                <section id="screen-menu4" class="screen-section hidden space-y-6 fade-in">
+                    <div class="rounded-3xl bg-gradient-to-r from-[#ffebd6] to-[#fff5eb] border border-amber-200/70 p-6 sm:p-7">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full bg-white text-amber-700 text-xs font-extrabold shadow-2xs">Sesi Praktik • 75 Menit</span>
+                            <span class="text-xs font-bold text-amber-900"><i class="fa-regular fa-clock mr-1"></i>10.45 – 12.00 WIB</span>
+                        </div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">Lab Praktik: Membuat Media Ajar Web</h2>
+                        <p class="text-slate-700 mt-1.5 text-sm sm:text-base">
+                            Centang setiap langkah di bawah ini untuk memperbarui cincin target harian Anda!
+                        </p>
+                    </div>
+
+                    <!-- Progress Bar Banner -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-heading font-extrabold text-slate-800 text-sm">Progres Pembuatan Purwarupa Web</span>
+                            <span id="progress-text" class="font-heading font-extrabold text-blue-600 text-sm">0% (0/10 Langkah)</span>
+                        </div>
+                        <div class="w-full h-3 bg-[#f4f7fe] rounded-full overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Practice Stages -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-extrabold text-xs">TAHAP 1 • 10 MENIT</span>
+                            <h3 class="font-heading text-base font-extrabold text-slate-900">Persiapan Aset Materi</h3>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-blue-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Login ke akun Google aktif di browser laptop/gawai Anda.</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-blue-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Siapkan 1 topik materi ajar (teks ringkasan, gambar, & tautan video YouTube).</span>
+                            </label>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-extrabold text-xs">TAHAP 2 • 15 MENIT</span>
+                            <h3 class="font-heading text-base font-extrabold text-slate-900">Membangun Kerangka Halaman</h3>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-purple-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Buka <strong>sites.google.com</strong> atau <strong>canva.com</strong> (Situs Web Pendidikan).</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-purple-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Buat judul halaman sampul (Header) beserta identitas kelas/mapel.</span>
+                            </label>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-700 font-extrabold text-xs">TAHAP 3 • 30 MENIT</span>
+                            <h3 class="font-heading text-base font-extrabold text-slate-900">Integrasi Konten Multimedia</h3>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-amber-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Tuliskan Tujuan Pembelajaran dan ringkasan materi berpoin.</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-amber-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Sematkan (<em>embed</em>) minimal 1 video pembelajaran dari YouTube.</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-amber-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Tambahkan tombol (<em>button</em>) menuju LKPD interaktif & kuis evaluasi.</span>
+                            </label>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-xs">TAHAP 4 • 20 MENIT</span>
+                            <h3 class="font-heading text-base font-extrabold text-slate-900">Uji Coba & Publikasi Tautan</h3>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-emerald-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Klik <strong>Pratinjau (Preview)</strong> untuk cek tampilan di layar HP & Laptop.</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-emerald-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Klik <strong>Publikasikan (Publish)</strong> & atur akses ke <strong>Publik</strong>.</span>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-2xl bg-[#f4f7fe] hover:bg-emerald-50/60 cursor-pointer">
+                                <input type="checkbox" class="practice-check mt-0.5 w-4 h-4 rounded text-blue-600" onchange="updatePracticeProgress()">
+                                <span class="text-xs sm:text-sm text-slate-700 font-medium">Salin tautan (<em>Copy Link</em>) halaman web untuk sesi Showcase!</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="navigateTo('menu3')" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Bedah Platform
+                        </button>
+                        <button onclick="navigateTo('menu5')" class="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+                            Lanjut: Showcase & RTL <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ------------------------------------------------- -->
+                <!-- MENU 5: ZONA EVALUASI, SHOWCASE & RTL             -->
+                <!-- ------------------------------------------------- -->
+                <section id="screen-menu5" class="screen-section hidden space-y-6 fade-in">
+                    <div class="rounded-3xl bg-gradient-to-r from-[#ffe2e6] to-[#fff0f2] border border-rose-200/60 p-6 sm:p-7">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full bg-white text-rose-600 text-xs font-extrabold shadow-2xs">Penutup • 45 Menit</span>
+                            <span class="text-xs font-bold text-rose-900"><i class="fa-regular fa-clock mr-1"></i>12.15 – 13.00 WIB</span>
+                        </div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">Showcase Karya, Evaluasi & RTL</h2>
+                        <p class="text-slate-700 mt-1.5 text-sm sm:text-base">
+                            Kumpulkan tautan karya Anda untuk naik peringkat di Papan Apresiasi & lengkapi kuis akhir!
+                        </p>
+                    </div>
+
+                    <!-- Showcase Submission -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs space-y-5">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">Galeri Karya (+100 XP)</span>
+                            <h3 class="font-heading text-lg font-extrabold text-slate-900 mt-0.5">Kumpulkan Tautan Purwarupa Web Anda</h3>
+                        </div>
+
+                        <form onsubmit="submitShowcaseWork(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <input type="text" id="sc-name" required placeholder="Nama & Asal Sekolah" class="md:col-span-4 px-4 py-2.5 rounded-2xl bg-[#f4f7fe] border border-slate-200/80 text-sm focus:outline-none focus:border-blue-400">
+                            <input type="text" id="sc-topic" required placeholder="Judul Topik / Mapel" class="md:col-span-4 px-4 py-2.5 rounded-2xl bg-[#f4f7fe] border border-slate-200/80 text-sm focus:outline-none focus:border-blue-400">
+                            <div class="md:col-span-4 flex gap-2">
+                                <input type="url" id="sc-url" required placeholder="https://sites.google.com/..." class="w-full px-4 py-2.5 rounded-2xl bg-[#f4f7fe] border border-slate-200/80 text-sm focus:outline-none focus:border-blue-400">
+                                <button type="submit" class="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shrink-0 shadow-xs">
+                                    Kirim
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="showcase-wall" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="p-4 rounded-2xl bg-[#f4f7fe] border border-slate-200/60 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">CONTOH KARYA</span>
+                                    <h4 class="font-heading font-extrabold text-slate-900 text-sm mt-2">Sistem Tata Surya - IPAS Kelas VI</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">Oleh: Tim Narasumber GTK Lambar</p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-200/70 flex justify-between items-center">
+                                    <span class="text-xs text-emerald-600 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Terpublikasi</span>
+                                    <a href="https://sites.google.com" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-blue-600 hover:underline">Buka Web ↗</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post-Test -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs space-y-5">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Evaluasi Pemahaman</span>
+                            <h3 class="font-heading text-lg font-extrabold text-slate-900 mt-0.5">Post-Test Workshop (5 Soal)</h3>
+                        </div>
+
+                        <div id="posttest-container" class="space-y-4"></div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <button onclick="gradePostTest()" class="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm">
+                                <i class="fa-solid fa-award mr-2"></i>Periksa Nilai Post-Test
+                            </button>
+                            <div id="posttest-score-box" class="hidden px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-xs sm:text-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- RTL Generator -->
+                    <div class="rounded-3xl bg-gradient-to-br from-[#bfe3ff] to-[#e1f1ff] border border-sky-200/70 p-6 space-y-4">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Komitmen Pasca-Workshop</span>
+                            <h3 class="font-heading text-lg font-extrabold text-slate-900 mt-0.5">Kartu Rencana Tindak Lanjut (RTL)</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Platform Pilihan</label>
+                                <select id="rtl-platform" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-sky-200 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none">
+                                    <option value="Google Sites">Google Sites</option>
+                                    <option value="Canva Website">Canva Website</option>
+                                    <option value="Wizer.me + Google Sites">Google Sites & Wizer.me</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Target Jadwal Penerapan</label>
+                                <input type="text" id="rtl-schedule" placeholder="Minggu ke-1 Des 2026" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-sky-200 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kelas / Mata Pelajaran</label>
+                                <input type="text" id="rtl-class" placeholder="Kelas V / IPAS" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-sky-200 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="copyRTLText()" class="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin Komitmen RTL</span>
+                            </button>
+                            <span id="copy-rtl-status" class="text-xs text-emerald-700 font-extrabold hidden">
+                                <i class="fa-solid fa-check mr-1"></i>Tersalin! Silakan tempel di grup WA.
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="navigateTo('menu4')" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Lab Praktik
+                        </button>
+                        <button onclick="navigateTo('landing')" class="px-6 py-2.5 rounded-full bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
+                            <i class="fa-solid fa-house mr-2"></i>Kembali ke Beranda
+                        </button>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- ===================================================== -->
+            <!-- RIGHT GAMIFIED WIDGETS PANEL (4 cols on XL - Lingora) -->
+            <!-- ===================================================== -->
+            <aside class="xl:col-span-4 space-y-5">
+
+                <!-- Widget 1: Radial Progress Goal Card ("Target Workshop Anda") -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-heading font-extrabold text-slate-900 text-base">Target Hari Ini</h3>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600">300 Menit</span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <!-- SVG Circular Progress Ring -->
+                        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="#eff4ff" stroke-width="10" fill="none" />
+                                <circle id="goal-ring-circle" cx="50" cy="50" r="40" stroke="#2563eb" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="188.4" class="transition-all duration-700" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <i class="fa-solid fa-fire text-orange-500 text-xs mb-0.5"></i>
+                                <span id="goal-ring-text" class="font-heading font-extrabold text-slate-900 text-xs leading-none">1 / 5</span>
+                                <span class="text-[10px] font-bold text-slate-400 mt-0.5">Sesi</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h4 class="font-heading font-extrabold text-slate-900 text-sm">Luar Biasa!</h4>
+                            <p id="goal-encouragement" class="text-xs text-slate-500 leading-relaxed">
+                                Selesaikan 5 tahap pembelajaran untuk menerbitkan web ajar perdana Anda.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 5 Session Step Checkpoints (Matching Mon-Sun dots in Lingora) -->
+                    <div class="grid grid-cols-5 gap-1.5 pt-2 border-t border-slate-100 text-center">
+                        <button onclick="navigateTo('menu1')" class="flex flex-col items-center gap-1 group">
+                            <span id="dot-menu1" class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold shadow-2xs">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-500 group-hover:text-blue-600">Sesi 1</span>
+                        </button>
+                        <button onclick="navigateTo('menu2')" class="flex flex-col items-center gap-1 group">
+                            <span id="dot-menu2" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 text-xs flex items-center justify-center font-bold">
+                                2
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-500 group-hover:text-blue-600">Sesi 2</span>
+                        </button>
+                        <button onclick="navigateTo('menu3')" class="flex flex-col items-center gap-1 group">
+                            <span id="dot-menu3" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 text-xs flex items-center justify-center font-bold">
+                                3
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-500 group-hover:text-blue-600">Sesi 3</span>
+                        </button>
+                        <button onclick="navigateTo('menu4')" class="flex flex-col items-center gap-1 group">
+                            <span id="dot-menu4" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 text-xs flex items-center justify-center font-bold">
+                                4
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-500 group-hover:text-blue-600">Praktik</span>
+                        </button>
+                        <button onclick="navigateTo('menu5')" class="flex flex-col items-center gap-1 group">
+                            <span id="dot-menu5" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 text-xs flex items-center justify-center font-bold">
+                                5
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-500 group-hover:text-blue-600">RTL</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Widget 2: Papan Apresiasi Komunitas (Matching Lingora Leaderboard) -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-heading font-extrabold text-slate-900 text-base">Papan Inovator GTK</h3>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Hari Ini</span>
+                    </div>
+
+                    <div id="leaderboard-list" class="space-y-2">
+                        <!-- Rank 1 -->
+                        <div class="flex items-center justify-between px-3 py-2 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 font-extrabold text-xs flex items-center justify-center">1</span>
+                                <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center">NS</div>
+                                <span class="font-heading font-bold text-slate-800 text-xs">Narasumber GTK 👑</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-400">500 XP</span>
+                        </div>
+
+                        <!-- Rank 2 (You - Highlighted in Sky Blue like Lingora) -->
+                        <div class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-[#eaf3ff] border border-blue-100">
+                            <div class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center">2</span>
+                                <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center">ANDA</div>
+                                <span class="font-heading font-extrabold text-blue-600 text-xs">Anda (Peserta)</span>
+                            </div>
+                            <span id="lb-your-xp" class="text-xs font-extrabold text-blue-600">100 XP</span>
+                        </div>
+
+                        <!-- Rank 3 -->
+                        <div class="flex items-center justify-between px-3 py-2 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-600 font-extrabold text-xs flex items-center justify-center">3</span>
+                                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 font-bold text-xs flex items-center justify-center">SD</div>
+                                <span class="font-heading font-bold text-slate-700 text-xs">SDN 1 Sekincau</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-400">90 XP</span>
+                        </div>
+
+                        <!-- Rank 4 -->
+                        <div class="flex items-center justify-between px-3 py-2 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-extrabold text-xs flex items-center justify-center">4</span>
+                                <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 font-bold text-xs flex items-center justify-center">KB</div>
+                                <span class="font-heading font-bold text-slate-700 text-xs">Kombel Lambar</span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-400">80 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget 3: Reward / Output Milestone Card (Matching Lingora Bottom Right Gift Card) -->
+                <div class="rounded-3xl bg-gradient-to-r from-[#d2ebff] to-[#e9f5ff] border border-sky-200/60 p-5 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white/90 text-purple-600 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+                        <i class="fa-solid fa-gift"></i>
+                    </div>
+                    <div class="flex-grow min-w-0 space-y-1.5">
+                        <h4 class="font-heading font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">
+                            Selesaikan 5 Sesi untuk Klaim Sertifikat & Karya!
+                        </h4>
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex-grow h-2 bg-white rounded-full overflow-hidden">
+                                <div id="gift-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 20%"></div>
+                            </div>
+                            <span id="gift-progress-text" class="text-[11px] font-extrabold text-slate-700 shrink-0">1 / 5</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: RUNDOWN KEGIATAN                                   -->
+    <!-- ========================================================= -->
+    <div id="rundown-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-sky-500 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-heading font-extrabold text-base sm:text-lg">Susunan Acara Workshop</h3>
+                    <p class="text-xs text-blue-100">Minggu, 29 November 2026 • SD Negeri 1 Sekincau</p>
+                </div>
+                <button onclick="toggleRundownModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-2 text-xs sm:text-sm">
+                <div class="p-3 rounded-2xl bg-[#f4f7fe] flex justify-between gap-3">
+                    <span class="font-extrabold text-blue-600 shrink-0">08.00 – 08.15</span>
+                    <span class="font-semibold text-slate-700 flex-grow">Registrasi Peserta & Pengondisian Perangkat</span>
+                    <span class="text-slate-400 shrink-0">15m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#f4f7fe] flex justify-between gap-3">
+                    <span class="font-extrabold text-blue-600 shrink-0">08.15 – 08.50</span>
+                    <span class="font-semibold text-slate-700 flex-grow">Pembukaan, Lagu Kebangsaan, Doa & Sambutan</span>
+                    <span class="text-slate-400 shrink-0">35m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#ebfbf0] flex justify-between gap-3">
+                    <span class="font-extrabold text-emerald-700 shrink-0">08.50 – 09.00</span>
+                    <span class="font-bold text-emerald-900 flex-grow">Asesmen Awal (Pre-Test) & Ice Breaking (Sesi 1)</span>
+                    <span class="text-emerald-600 shrink-0">10m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#eaf3ff] flex justify-between gap-3">
+                    <span class="font-extrabold text-blue-700 shrink-0">09.00 – 09.35</span>
+                    <span class="font-bold text-blue-900 flex-grow">Materi 1: Mindset Guru Adaptif (Sesi 2)</span>
+                    <span class="text-blue-600 shrink-0">35m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#f3efff] flex justify-between gap-3">
+                    <span class="font-extrabold text-purple-700 shrink-0">09.35 – 10.30</span>
+                    <span class="font-bold text-purple-900 flex-grow">Materi 2: Bedah Platform & Perancangan Web (Sesi 3)</span>
+                    <span class="text-purple-600 shrink-0">55m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 flex justify-between gap-3">
+                    <span class="font-bold text-slate-400 shrink-0">10.30 – 10.45</span>
+                    <span class="font-medium text-slate-500 flex-grow">Coffee Break & Peregangan Ringan</span>
+                    <span class="text-slate-400 shrink-0">15m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#fff5eb] flex justify-between gap-3">
+                    <span class="font-extrabold text-amber-700 shrink-0">10.45 – 12.00</span>
+                    <span class="font-bold text-amber-900 flex-grow">Sesi Praktik: Membuat Media Ajar Web (Sesi 4)</span>
+                    <span class="text-amber-600 shrink-0">75m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 flex justify-between gap-3">
+                    <span class="font-bold text-slate-400 shrink-0">12.00 – 12.15</span>
+                    <span class="font-medium text-slate-500 flex-grow">Jeda Salat Zuhur</span>
+                    <span class="text-slate-400 shrink-0">15m</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#fff0f0] flex justify-between gap-3">
+                    <span class="font-extrabold text-rose-700 shrink-0">12.15 – 13.00</span>
+                    <span class="font-bold text-rose-900 flex-grow">Showcase Karya, Refleksi & RTL (Sesi 5)</span>
+                    <span class="text-rose-600 shrink-0">45m</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-full shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 fade-in">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT INTERACTIVITY & GAMIFICATION LOGIC             -->
+    <!-- ========================================================= -->
+    <script>
+        // Gamification State
+        let currentXP = 100;
+        const visitedScreens = new Set(['landing']);
+        const earnedBonuses = new Set();
+
+        function addXP(points, bonusKey) {
+            if (bonusKey && earnedBonuses.has(bonusKey)) return;
+            if (bonusKey) earnedBonuses.add(bonusKey);
+
+            currentXP += points;
+            document.getElementById('desk-xp-count').textContent = currentXP + ' XP';
+            document.getElementById('mob-xp-count').textContent = currentXP;
+            document.getElementById('lb-your-xp').textContent = currentXP + ' XP';
+        }
+
+        function updateGoalProgress() {
+            const sessionKeys = ['menu1', 'menu2', 'menu3', 'menu4', 'menu5'];
+            let completedCount = 0;
+
+            sessionKeys.forEach((key, idx) => {
+                const dot = document.getElementById('dot-' + key);
+                if (visitedScreens.has(key)) {
+                    completedCount++;
+                    if (dot) {
+                        dot.className = 'w-7 h-7 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold shadow-2xs';
+                        dot.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>';
+                    }
+                }
+            });
+
+            // At least 1/5 shown initially for visual warmth
+            const displayCount = Math.max(1, completedCount);
+            const pct = Math.round((displayCount / 5) * 100);
+
+            // Update SVG Circular Ring (Circumference = 251.2)
+            const ring = document.getElementById('goal-ring-circle');
+            if (ring) {
+                const offset = 251.2 - (251.2 * (displayCount / 5));
+                ring.style.strokeDashoffset = offset;
+            }
+
+            document.getElementById('goal-ring-text').textContent = `${displayCount} / 5`;
+            document.getElementById('gift-progress-bar').style.width = pct + '%';
+            document.getElementById('gift-progress-text').textContent = `${displayCount} / 5`;
+            document.getElementById('landing-progress-bar').style.width = pct + '%';
+            document.getElementById('landing-progress-pct').textContent = pct + '%';
+        }
+
+        // 1. Navigation Controller
+        function navigateTo(screenId) {
+            document.querySelectorAll('.screen-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+
+            const target = document.getElementById('screen-' + screenId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Track session visit & award XP
+            if (!visitedScreens.has(screenId)) {
+                visitedScreens.add(screenId);
+                addXP(20, 'visit-' + screenId);
+            }
+            updateGoalProgress();
+
+            // Update Sidebar Active State
+            document.querySelectorAll('.side-nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-blue-600');
+                btn.classList.add('text-slate-500', 'hover:bg-slate-50', 'hover:text-slate-800');
+            });
+            const activeSide = document.getElementById('nav-' + screenId);
+            if (activeSide) {
+                activeSide.classList.remove('text-slate-500', 'hover:bg-slate-50', 'hover:text-slate-800');
+                activeSide.classList.add('bg-blue-50', 'text-blue-600');
+            }
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function toggleRundownModal() {
+            document.getElementById('rundown-modal').classList.toggle('hidden');
+        }
+
+        function handleQuickSearch(e) {
+            if (e.key === 'Enter') {
+                const q = e.target.value.toLowerCase().trim();
+                if (!q) return;
+                if (q.includes('deep') || q.includes('mindset') || q.includes('pilar')) {
+                    navigateTo('menu2');
+                } else if (q.includes('site') || q.includes('canva') || q.includes('wizer') || q.includes('platform')) {
+                    navigateTo('menu3');
+                } else if (q.includes('praktik') || q.includes('langkah') || q.includes('publish')) {
+                    navigateTo('menu4');
+                } else if (q.includes('kuis') || q.includes('rtl') || q.includes('showcase')) {
+                    navigateTo('menu5');
+                } else {
+                    navigateTo('menu1');
+                }
+                e.target.value = '';
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.className = type === 'success'
+                ? 'fa-solid fa-circle-check text-emerald-400'
+                : 'fa-solid fa-circle-info text-sky-400';
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // 2. Menu 1: Diagnostic Self-Assessment
+        function selectDiagnostic(level) {
+            document.querySelectorAll('.diag-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'ring-2', 'ring-blue-200');
+                btn.classList.add('border-transparent');
+            });
+            const selectedBtn = document.getElementById('diag-' + level);
+            selectedBtn.classList.remove('border-transparent');
+            selectedBtn.classList.add('border-blue-500', 'ring-2', 'ring-blue-200');
+
+            const fbBox = document.getElementById('diagnostic-feedback');
+            const fbTitle = document.getElementById('diag-fb-title');
+            const fbText = document.getElementById('diag-fb-text');
+
+            const responses = {
+                pemula: {
+                    label: 'Level 1 • Pemula',
+                    title: 'Selamat Datang, Penjelajah Pemula!',
+                    text: 'Hari ini kita mulai dari nol menggunakan Google Sites atau Canva yang sangat ramah pengguna—tanpa coding sama sekali. Tim pendamping siap membantu di setiap meja.'
+                },
+                menengah: {
+                    label: 'Level 2 • Berkembang',
+                    title: 'Mantap, Perancang Berkembang!',
+                    text: 'Modal awal Anda sudah baik. Fokus hari ini adalah menyempurnakan alur pedagogis web Anda agar mendukung Deep Learning (video pemantik, LKPD kritis, dan refleksi).'
+                },
+                mahir: {
+                    label: 'Level 3 • Inovator',
+                    title: 'Luar Biasa, Inovator Digital!',
+                    text: 'Pengalaman Anda sangat berharga bagi Komunitas GTK Lampung Barat. Silakan eksplorasi integrasi Wizer.me ke Google Sites dan bantu menginspirasi rekan sejawat.'
+                }
+            };
+
+            document.getElementById('user-level-label').textContent = responses[level].label;
+            fbTitle.textContent = responses[level].title;
+            fbText.textContent = responses[level].text;
+            fbBox.classList.remove('hidden');
+
+            addXP(25, 'diag-complete');
+            showToast('Level kesiapan tersimpan! +25 XP', 'success');
+        }
+
+        // 3. Menu 2: 3 Pillars & Mini Quiz
+        function showPillarDetail(pillar) {
+            document.querySelectorAll('.pillar-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-xs');
+                btn.classList.add('bg-[#f4f7fe]', 'text-slate-800');
+            });
+            const activeBtn = document.getElementById('pillar-btn-' + pillar);
+            activeBtn.classList.remove('bg-[#f4f7fe]', 'text-slate-800');
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-xs');
+
+            const data = {
+                mindful: {
+                    title: 'Berkesadaran (Mindful Learning)',
+                    desc: 'Siswa sadar penuh akan tujuan belajarnya dan terlibat aktif secara mental. Melalui halaman web terstruktur, siswa dapat melihat peta belajar, mengatur kecepatan belajarnya sendiri, dan melakukan refleksi mandiri.'
+                },
+                meaningful: {
+                    title: 'Bermakna (Meaningful Learning)',
+                    desc: 'Materi pembelajaran tidak berdiri sendiri, melainkan dikaitkan dengan fenomena nyata di sekitar siswa (konteks Lampung Barat) melalui studi kasus, video kontekstual, dan proyek pemecahan masalah.'
+                },
+                joyful: {
+                    title: 'Menggembirakan (Joyful Learning)',
+                    desc: 'Suasana belajar menjadi positif dan menantang rasa ingin tahu tanpa tekanan berlebih. Tampilan visual yang estetis, multimedia interaktif, serta kuis digital membuat siswa antusias mengeksplorasi materi.'
+                }
+            };
+
+            document.getElementById('pillar-title').textContent = data[pillar].title;
+            document.getElementById('pillar-desc').textContent = data[pillar].desc;
+        }
+
+        function checkMiniQuiz(isCorrect, btnEl) {
+            document.querySelectorAll('.mini-quiz-opt').forEach(opt => {
+                opt.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            });
+
+            const fb = document.getElementById('mini-quiz-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if (isCorrect) {
+                btnEl.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.classList.add('bg-emerald-100', 'text-emerald-800');
+                fb.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i><strong>Tepat Sekali! (+25 XP)</strong> Perpaduan multimedia pemantik, eksplorasi aktif, dan refleksi mendorong pemahaman mendalam.';
+                addXP(25, 'mini-quiz');
+            } else {
+                btnEl.classList.add('border-rose-500', 'bg-rose-50');
+                fb.classList.add('bg-rose-100', 'text-rose-800');
+                fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-2"></i><strong>Kurang Tepat.</strong> Halaman web ajar efektif harus memicu interaksi dan eksplorasi aktif siswa, bukan sekadar teks panjang.';
+            }
+        }
+
+        // 4. Menu 3: Platform Tabs & Anatomy Ordering
+        function switchPlatformTab(tabName) {
+            document.querySelectorAll('.plat-tab').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-[#f4f7fe]', 'text-slate-600');
+            });
+            const activeTab = document.getElementById('tab-' + tabName);
+            if (activeTab) {
+                activeTab.classList.remove('bg-[#f4f7fe]', 'text-slate-600');
+                activeTab.classList.add('bg-blue-600', 'text-white');
+            }
+
+            document.querySelectorAll('.plat-content').forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('grid');
+            });
+            const activeContent = document.getElementById('content-' + tabName);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+                activeContent.classList.add('grid');
+            }
+        }
+
+        let anatomyBlocks = [
+            { id: 3, title: 'Eksplorasi Materi Utama', desc: 'Poin-poin ringkas, gambar ilustrasi & infografis', icon: 'fa-book-open' },
+            { id: 1, title: 'Header & Identitas Topik', desc: 'Judul menarik, kelas/fase, dan Tujuan Pembelajaran', icon: 'fa-heading' },
+            { id: 5, title: 'Evaluasi Kuis & Refleksi', desc: 'Tautan Google Form / Quizizz dan kolom refleksi siswa', icon: 'fa-clipboard-check' },
+            { id: 2, title: 'Video / Gambar Pemantik', desc: 'Membangun rasa ingin tahu & mengaitkan dunia nyata', icon: 'fa-circle-play' },
+            { id: 4, title: 'Aktivitas / LKPD Interaktif', desc: 'Tugas berpikir kritis atau lembar kerja Wizer.me', icon: 'fa-pen-ruler' }
+        ];
+
+        function renderAnatomyBlocks() {
+            const container = document.getElementById('anatomy-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            anatomyBlocks.forEach((block, index) => {
+                const item = document.createElement('div');
+                item.className = 'p-3.5 rounded-2xl bg-[#f4f7fe] border border-slate-200/60 flex items-center justify-between gap-3';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </span>
+                        <div>
+                            <h4 class="font-heading font-extrabold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">
+                                <i class="fa-solid ${block.icon} text-blue-600 text-xs"></i> ${block.title}
+                            </h4>
+                            <p class="text-[11px] text-slate-500">${block.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="moveAnatomyBlock(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-full bg-white text-slate-600 hover:text-blue-600 disabled:opacity-30 flex items-center justify-center shadow-2xs">
+                            <i class="fa-solid fa-arrow-up text-xs"></i>
+                        </button>
+                        <button onclick="moveAnatomyBlock(${index}, 1)" ${index === anatomyBlocks.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full bg-white text-slate-600 hover:text-blue-600 disabled:opacity-30 flex items-center justify-center shadow-2xs">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function moveAnatomyBlock(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= anatomyBlocks.length) return;
+            const temp = anatomyBlocks[index];
+            anatomyBlocks[index] = anatomyBlocks[newIndex];
+            anatomyBlocks[newIndex] = temp;
+            renderAnatomyBlocks();
+            document.getElementById('anatomy-feedback').classList.add('hidden');
+        }
+
+        function verifyAnatomyOrder() {
+            const isPerfect = anatomyBlocks.every((b, idx) => b.id === idx + 1);
+            const fb = document.getElementById('anatomy-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-amber-50', 'text-amber-800');
+
+            if (isPerfect) {
+                fb.classList.add('bg-emerald-50', 'text-emerald-800');
+                fb.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i><strong>Sempurna! (+50 XP)</strong> Urutan alur dari Header → Pemantik → Eksplorasi → LKPD → Evaluasi & Refleksi sangat sistematis.';
+                addXP(50, 'anatomy-perfect');
+            } else {
+                fb.classList.add('bg-amber-50', 'text-amber-800');
+                fb.innerHTML = '<i class="fa-solid fa-circle-info mr-2"></i><strong>Hampir Tepat!</strong> Urutkan dari: (1) Header & Identitas → (2) Pemantik → (3) Eksplorasi Materi → (4) LKPD → (5) Evaluasi & Refleksi.';
+            }
+        }
+
+        // 5. Menu 4: Practice Checklist Progress
+        function updatePracticeProgress() {
+            const checks = document.querySelectorAll('.practice-check');
+            const total = checks.length;
+            let checked = 0;
+            checks.forEach(c => { if (c.checked) checked++; });
+
+            const pct = Math.round((checked / total) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+            document.getElementById('progress-text').textContent = `${pct}% (${checked}/${total} Langkah)`;
+
+            if (pct === 100) {
+                addXP(100, 'practice-100');
+                showToast('Hebat! Purwarupa web Anda selesai (+100 XP)!', 'success');
+            }
+        }
+
+        // 6. Menu 5: Showcase, Post-Test & RTL Copy
+        function submitShowcaseWork(e) {
+            e.preventDefault();
+            const name = document.getElementById('sc-name').value.trim();
+            const topic = document.getElementById('sc-topic').value.trim();
+            const url = document.getElementById('sc-url').value.trim();
+            if (!name || !topic || !url) return;
+
+            const wall = document.getElementById('showcase-wall');
+            const card = document.createElement('div');
+            card.className = 'p-4 rounded-2xl bg-[#eaf3ff] border border-blue-200 flex flex-col justify-between fade-in';
+            card.innerHTML = `
+                <div>
+                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-600 text-white">KARYA ANDA</span>
+                    <h4 class="font-heading font-extrabold text-slate-900 text-sm mt-2">${escapeHTML(topic)}</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">Oleh: ${escapeHTML(name)}</p>
+                </div>
+                <div class="mt-3 pt-2 border-t border-blue-200/60 flex justify-between items-center">
+                    <span class="text-xs text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Siap Showcase</span>
+                    <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-blue-700 hover:underline">Buka Web ↗</a>
+                </div>
+            `;
+            wall.prepend(card);
+
+            e.target.reset();
+            addXP(100, 'showcase-submit');
+            showToast('Karya berhasil dipublikasikan ke Galeri (+100 XP)!', 'success');
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        const postTestQuestions = [
+            {
+                q: '1. Manakah tiga prinsip utama dalam Pembelajaran Mendalam (Deep Learning)?',
+                options: [
+                    'Cepat, Singkat, dan Berorientasi Hafalan',
+                    'Berkesadaran (Mindful), Bermakna (Meaningful), dan Menggembirakan (Joyful)',
+                    'Ceramah, Penugasan Tertulis, dan Ujian Akhir'
+                ],
+                answer: 1
+            },
+            {
+                q: '2. Platform yang paling tepat untuk portal materi multi-halaman terintegrasi Google Drive & YouTube tanpa iklan adalah...',
+                options: ['Google Sites', 'Notepad', 'Aplikasi Pengolah Angka'],
+                answer: 0
+            },
+            {
+                q: '3. Fungsi utama video atau studi kasus di awal halaman web pembelajaran adalah sebagai...',
+                options: [
+                    'Hiasan agar halaman web terlihat penuh',
+                    'Pemantik rasa ingin tahu & penghubung konsep dengan kehidupan nyata siswa',
+                    'Pengganti kehadiran guru sepenuhnya'
+                ],
+                answer: 1
+            },
+            {
+                q: '4. Sebelum membagikan tautan Google Sites kepada siswa, akses publikasi harus diatur menjadi...',
+                options: [
+                    'Dibatasi (Hanya pemilik akun)',
+                    'Publik / Siapa saja yang memiliki tautan dapat melihat',
+                    'Mode Draf'
+                ],
+                answer: 1
+            },
+            {
+                q: '5. Mengapa fitur Pratinjau (Preview) mode ponsel penting dilakukan sebelum publikasi?',
+                options: [
+                    'Karena mayoritas siswa mengakses tautan belajar melalui gawai/ponsel pintar',
+                    'Untuk mengubah kode program secara otomatis',
+                    'Agar kuota internet gratis'
+                ],
+                answer: 0
+            }
+        ];
+
+        function renderPostTest() {
+            const container = document.getElementById('posttest-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            postTestQuestions.forEach((item, qIdx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'p-4 rounded-2xl bg-[#f4f7fe] space-y-2.5';
+                let optsHTML = '';
+                item.options.forEach((optText, oIdx) => {
+                    optsHTML += `
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200/70 hover:border-blue-300 cursor-pointer text-xs sm:text-sm text-slate-700 font-medium">
+                            <input type="radio" name="pt-q-${qIdx}" value="${oIdx}" class="mt-0.5 text-blue-600">
+                            <span>${optText}</span>
+                        </label>
+                    `;
+                });
+                qDiv.innerHTML = `
+                    <p class="font-heading font-extrabold text-slate-900 text-xs sm:text-sm">${item.q}</p>
+                    <div class="space-y-1.5">${optsHTML}</div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function gradePostTest() {
+            let score = 0;
+            let answeredCount = 0;
+
+            postTestQuestions.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="pt-q-${qIdx}"]:checked`);
+                if (selected) {
+                    answeredCount++;
+                    if (parseInt(selected.value) === item.answer) score += 20;
+                }
+            });
+
+            if (answeredCount < postTestQuestions.length) {
+                showToast('Mohon jawab semua 5 soal terlebih dahulu.', 'info');
+                return;
+            }
+
+            const scoreBox = document.getElementById('posttest-score-box');
+            scoreBox.classList.remove('hidden');
+            scoreBox.innerHTML = `<i class="fa-solid fa-star text-amber-500 mr-1.5"></i>Skor Anda: ${score} / 100`;
+            addXP(score, 'posttest-done');
+            showToast(`Post-Test selesai! Skor: ${score}/100 (+${score} XP)`, 'success');
+        }
+
+        function copyRTLText() {
+            const platform = document.getElementById('rtl-platform').value;
+            const schedule = document.getElementById('rtl-schedule').value.trim() || 'Minggu depan';
+            const targetClass = document.getElementById('rtl-class').value.trim() || 'Kelas binaan saya';
+
+            const rtlMessage = `*KOMITMEN RTL WORKSHOP DEEP LEARNING - GTK LAMPUNG BARAT*\n` +
+                `• Platform Pilihan: ${platform}\n` +
+                `• Sasaran Kelas/Mapel: ${targetClass}\n` +
+                `• Target Penerapan: ${schedule}\n` +
+                `_Siap menjadi Guru Hebat di Era Digital: Kreatif, Inovatif, dan Adaptif!_`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = rtlMessage;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-rtl-status').classList.remove('hidden');
+                addXP(50, 'rtl-copied');
+                showToast('Teks RTL disalin ke clipboard! (+50 XP)', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin teks.', 'info');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        window.onload = function() {
+            renderAnatomyBlocks();
+            renderPostTest();
+            updateGoalProgress();
+        };
+    </script>
+</body>
+</html>
